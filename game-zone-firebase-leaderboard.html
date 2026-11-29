@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#07152f">
+<title>Game Zone</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>
+:root{--bg:#07152f;--panel:#10264b;--panel2:#0b1e3d;--blue:#12b9ff;--cyan:#00e5ff;--gold:#ffd43b;--text:#f4f8ff;--muted:#a9bad8}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#164b91 0,#07152f 42%,#040b1b 100%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
+.wrap{max-width:520px;margin:auto;padding:18px 16px 32px}.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.brand{font-weight:900;font-size:22px;letter-spacing:.4px}.brand span{color:var(--cyan)}.pill{font-size:12px;color:#b9dfff;border:1px solid #24639b;border-radius:99px;padding:7px 10px}
+.hero{background:linear-gradient(135deg,#123e78,#10234b 65%,#071b3a);border:1px solid #1b75b7;border-radius:22px;padding:20px;box-shadow:0 10px 35px #00112e;margin-bottom:18px;position:relative;overflow:hidden}.hero:after{content:"🎮";position:absolute;font-size:100px;right:5px;top:10px;opacity:.12}.eyebrow{color:#8ceaff;font-size:12px;font-weight:800;letter-spacing:1.5px}.hero h1{font-size:27px;margin:6px 0}.hero p{color:#c2d7f5;margin:0 0 16px;font-size:14px}.score{display:flex;align-items:center;justify-content:space-between;background:#06152f;border:1px solid #1b5792;border-radius:16px;padding:13px 15px}.score small{display:block;color:var(--muted);font-size:11px}.score strong{font-size:25px;color:var(--gold)}.section-title{font-size:17px;font-weight:800;margin:22px 2px 12px}.games{display:grid;grid-template-columns:1fr 1fr;gap:12px}.game{background:linear-gradient(160deg,#15335f,#0c1e3d);border:1px solid #234a7a;border-radius:18px;padding:15px;min-height:140px;text-align:left;color:var(--text);cursor:pointer}.game:active,.btn:active{transform:scale(.98)}.game .emoji{font-size:32px}.game b{display:block;margin-top:8px;font-size:15px}.game small{color:var(--muted);font-size:12px}.panel{background:var(--panel2);border:1px solid #1c416e;border-radius:18px;padding:16px;margin-top:14px}.hidden{display:none!important}.btn{border:0;border-radius:13px;background:linear-gradient(90deg,#0789e8,#00c6ef);color:#00152c;font-weight:900;font-size:15px;padding:13px 16px;width:100%;cursor:pointer;margin-top:12px}.btn.secondary{background:#1b3965;color:#eaf6ff;border:1px solid #32639b}.back{background:transparent;color:#8ceaff;border:0;font-weight:800;padding:0 0 12px;cursor:pointer}.gamearea{text-align:center}.gamearea h2{margin:5px 0 8px}.gamearea p{color:var(--muted);font-size:13px}.big{font-size:52px;margin:15px 0}.tap-target{width:150px;height:150px;border-radius:50%;border:5px solid #7ceaff;background:radial-gradient(circle,#28d7ff,#0865c3 70%);font-size:38px;box-shadow:0 0 28px #00baff;cursor:pointer}.stats{display:flex;justify-content:space-around;color:#c9dcf6;font-size:13px;margin:14px 0}.stats b{display:block;color:var(--gold);font-size:22px}.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}.tile{aspect-ratio:1;border:1px solid #2c70a9;border-radius:12px;background:#16345f;color:white;font-size:26px;cursor:pointer}.tile.open{background:#0d6b9f}.tile.done{background:#164b42;border-color:#35d7a4}.math-question{font-size:34px;font-weight:900;color:#fff;margin:22px}.answers{display:grid;grid-template-columns:1fr 1fr;gap:9px}.answers button{padding:13px;border-radius:12px;border:1px solid #2a6498;background:#16345f;color:white;font-weight:800;font-size:18px}.note{font-size:11px;color:#8fa8cb;line-height:1.5;margin-top:20px;text-align:center}.nav{display:flex;gap:8px;margin-top:16px}.nav button{flex:1;background:#10284d;border:1px solid #234a7a;color:#cde7ff;border-radius:12px;padding:11px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header class="top"><div class="brand">🎮 GAME <span>ZONE</span></div><div class="pill">PLAY • FUN • POINTS</div></header>
+ <main id="home">
+  <section class="hero"><div class="eyebrow">WELCOME PLAYER</div><h1>Ready to Play?</h1><p>Play mini games, beat your best score and collect demo points.</p><div class="score"><div><small>YOUR POINTS</small><strong id="points">0</strong></div><div style="font-size:28px">🏆</div></div></section>
+  <div class="section-title">Choose a game</div>
+  <div class="games">
+   <button class="game" onclick="openGame('tap')"><div class="emoji">⚡</div><b>Tap Challenge</b><small>Tap fast in 10 seconds</small></button>
+   <button class="game" onclick="openGame('memory')"><div class="emoji">🧠</div><b>Memory Match</b><small>Find matching pairs</small></button>
+   <button class="game" onclick="openGame('math')"><div class="emoji">🔢</div><b>Quick Math</b><small>Solve simple sums</small></button>
+   <button class="game" onclick="showProfile()"><div class="emoji">👤</div><b>My Profile</b><small>View your game stats</small></button>
+  </div>
+  <div class="nav"><button onclick="showProfile()">👤 Profile</button><button onclick="showLeaderboard()">🏆 Leaderboard</button><button onclick="showRules()">ℹ️ How to play</button></div>
+ </main>
+ <section id="tap" class="panel hidden gamearea"><button class="back" onclick="goHome()">← Back</button><h2>⚡ Tap Challenge</h2><p>Tap the button as many times as you can in 10 seconds.</p><div class="stats"><div>TIME<b id="tapTime">10</b></div><div>TAPS<b id="tapCount">0</b></div></div><button id="tapBtn" class="tap-target" onclick="tapHit()">👆</button><button id="tapStart" class="btn" onclick="startTap()">Start game</button><p id="tapResult"></p></section>
+ <section id="memory" class="panel hidden gamearea"><button class="back" onclick="goHome()">← Back</button><h2>🧠 Memory Match</h2><p>Find all 4 matching pairs. Complete the board to earn demo points.</p><div class="stats"><div>MOVES<b id="moves">0</b></div><div>PAIRS<b id="pairs">0/4</b></div></div><div class="memory" id="memoryGrid"></div><button class="btn secondary" onclick="newMemory()">Restart</button><p id="memoryResult"></p></section>
+ <section id="math" class="panel hidden gamearea"><button class="back" onclick="goHome()">← Back</button><h2>🔢 Quick Math</h2><p>Choose the correct answer.</p><div class="stats"><div>ROUND<b id="round">1</b></div><div>SCORE<b id="mathScore">0</b></div></div><div id="question" class="math-question">2 + 3 = ?</div><div id="answers" class="answers"></div><p id="mathResult"></p></section>
+ <section id="profile" class="panel hidden gamearea"><button class="back" onclick="goHome()">← Back</button><div class="big">👤</div><h2>My Profile</h2><p id="playerName">Player</p><div class="score"><div><small>DEMO POINTS</small><strong id="profilePoints">0</strong></div><div>⭐</div></div><p>Points are saved in this browser on this device.</p></section>
+ <section id="rules" class="panel hidden"><button class="back" onclick="goHome()">← Back</button><h2>ℹ️ How to play</h2><p>• Tap Challenge: earn 1 demo point for every 5 taps.</p><p>• Memory Match: earn 10 demo points for completing all pairs.</p><p>• Quick Math: earn 2 demo points for each correct answer.</p><p style="color:#ffd76a">These are in-app demo points only. They have no cash value and cannot be withdrawn.</p></section>
+ <section id="leaderboard" class="panel hidden"><button class="back" onclick="goHome()">← Back</button><h2>🏆 Leaderboard</h2><p id="leaderboardStatus">Loading scores...</p><ol id="leaderboardList"></ol><button class="btn secondary" onclick="showLeaderboard()">Refresh</button></section>
+ <p class="note">Game Zone • Play fair and have fun<br>Demo points only — no cash rewards or withdrawals.</p>
+</div>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();}
+const $=id=>document.getElementById(id);
+let points=Number(localStorage.getItem('gz_points')||0);
+
+// Firebase Web Config
+const firebaseConfig = {
+  apiKey: "AIzaSyAnHYayXSeifEBk8bGS5RI9YfE1xqcuZqM",
+  authDomain: "game-zone-1c87a.firebaseapp.com",
+  projectId: "game-zone-1c87a",
+  storageBucket: "game-zone-1c87a.firebasestorage.app",
+  messagingSenderId: "353193399317",
+  appId: "1:353193399317:web:2171347dddd2b08b65aa1c",
+  measurementId: "G-CH6WKD30YX"
+};
+
+let db=null, currentUser=null, firebaseReady=false;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db=firebase.firestore();
+  firebase.auth().signInAnonymously().catch(err=>{
+    console.error('Firebase sign-in error:',err);
+    $('leaderboardStatus').textContent='Firebase sign-in failed. Check Authentication settings.';
+  });
+  firebase.auth().onAuthStateChanged(user=>{
+    currentUser=user;
+    firebaseReady=!!user;
+    if(user) saveScoreToFirebase();
+  });
+} catch(err) {
+  console.error('Firebase initialization error:',err);
+}
+
+function saveScoreToFirebase(){
+  if(!db || !currentUser) return;
+  const username=(tg?.initDataUnsafe?.user?.first_name || 'Player').toString().slice(0,30);
+  db.collection('leaderboard').doc(currentUser.uid).set({
+    username: username,
+    points: Math.max(0, Math.floor(points)),
+    updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true}).catch(err=>console.error('Score save error:',err));
+}
+
+async function showLeaderboard(){
+  hideAll();$('leaderboard').classList.remove('hidden');
+  $('leaderboardStatus').textContent='Loading scores...';
+  $('leaderboardList').innerHTML='';
+  if(!db || !currentUser){
+    $('leaderboardStatus').textContent='Firebase চালু হতে পারেনি। Authentication settings দেখো।';
+    return;
+  }
+  try{
+    const snap=await db.collection('leaderboard').orderBy('points','desc').limit(10).get();
+    if(snap.empty){$('leaderboardStatus').textContent='এখনো কোনো স্কোর নেই। খেলতে শুরু করো!';return;}
+    $('leaderboardStatus').textContent='Top 10 players';
+    let rank=1;
+    snap.forEach(doc=>{
+      const data=doc.data();
+      const li=document.createElement('li');
+      li.textContent=`${rank}. ${data.username||'Player'} — ${data.points||0} points`;
+      $('leaderboardList').appendChild(li);
+      rank++;
+    });
+  }catch(err){
+    console.error('Leaderboard load error:',err);
+    $('leaderboardStatus').textContent='স্কোর লোড হয়নি। Firestore Rules সেট করা আছে কি না দেখো।';
+  }
+}
+function updatePoints(){ $('points').textContent=points; $('profilePoints').textContent=points; localStorage.setItem('gz_points',String(points)); saveScoreToFirebase();}
+function addPoints(n){points+=n;updatePoints(); if(tg)tg.HapticFeedback?.notificationOccurred('success');}
+function hideAll(){['home','tap','memory','math','profile','rules','leaderboard'].forEach(id=>$(id).classList.add('hidden'))}
+function goHome(){hideAll();$('home').classList.remove('hidden');updatePoints()}
+function openGame(name){hideAll();$(name).classList.remove('hidden');if(name==='memory')newMemory();if(name==='math')newMath()}
+function showProfile(){hideAll();$('profile').classList.remove('hidden');$('playerName').textContent=tg?.initDataUnsafe?.user?.first_name||'Player';updatePoints()}
+function showRules(){hideAll();$('rules').classList.remove('hidden')}
+let tapCount=0,tapTimer=null,tapActive=false;
+function startTap(){clearInterval(tapTimer);tapCount=0;tapActive=true;$('tapCount').textContent='0';$('tapTime').textContent='10';$('tapResult').textContent='Go!';$('tapStart').disabled=true;$('tapStart').textContent='Playing...';let t=10;tapTimer=setInterval(()=>{t--;$('tapTime').textContent=t;if(t<=0){clearInterval(tapTimer);tapActive=false;let earned=Math.floor(tapCount/5);if(earned)addPoints(earned);$('tapResult').textContent=`Finished! ${tapCount} taps — +${earned} demo points.`;$('tapStart').disabled=false;$('tapStart').textContent='Play again';}},1000)}
+function tapHit(){if(!tapActive)return;tapCount++;$('tapCount').textContent=tapCount;if(tg)tg.HapticFeedback?.impactOccurred('light')}
+let deck=[],first=null,lock=false,moves=0,matched=0;
+function newMemory(){deck=['🐱','🐱','🐶','🐶','🐼','🐼','🦊','🦊'].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;$('moves').textContent=0;$('pairs').textContent='0/4';$('memoryResult').textContent='';$('memoryGrid').innerHTML='';deck.forEach((v,i)=>{let b=document.createElement('button');b.className='tile';b.textContent='?';b.onclick=()=>flip(b,i);$('memoryGrid').appendChild(b)})}
+function flip(btn,i){if(lock||btn.classList.contains('open')||btn.classList.contains('done'))return;btn.textContent=deck[i];btn.classList.add('open');if(first===null){first={btn,i};return}moves++;$('moves').textContent=moves;let a=first;first=null;if(deck[a.i]===deck[i]){a.btn.classList.add('done');btn.classList.add('done');matched++;$('pairs').textContent=matched+'/4';if(matched===4){addPoints(10);$('memoryResult').textContent='Great job! +10 demo points.'}}else{lock=true;setTimeout(()=>{a.btn.textContent='?';btn.textContent='?';a.btn.classList.remove('open');btn.classList.remove('open');lock=false},700)}}
+let round=1,mathScore=0,correct=0;
+function newMath(){round=1;mathScore=0;correct=0;nextQuestion()}
+function nextQuestion(){ $('round').textContent=round;$('mathScore').textContent=mathScore;$('mathResult').textContent='';let a=1+Math.floor(Math.random()*12),b=1+Math.floor(Math.random()*12),ans=a+b; $('question').textContent=`${a} + ${b} = ?`;let opts=new Set([ans]);while(opts.size<4)opts.add(ans+Math.floor(Math.random()*11)-5);let arr=[...opts].sort(()=>Math.random()-.5);$('answers').innerHTML='';arr.forEach(v=>{let btn=document.createElement('button');btn.textContent=v;btn.onclick=()=>{if(v===ans){mathScore+=2;correct++;addPoints(2);$('mathResult').textContent='Correct! +2 demo points.'}else $('mathResult').textContent='Not quite — try the next one.';round++;if(round>6){$('answers').innerHTML='';$('question').textContent='Finished!';$('mathResult').textContent+=` Final score: ${correct}/5.`}else setTimeout(nextQuestion,550)};$('answers').appendChild(btn)})}
+updatePoints();
+</script>
+</body></html>
