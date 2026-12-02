@@ -139,6 +139,12 @@ input{background:#0d0d0d;border:1px solid #50432d;color:white;border-radius:9px;
   <div class="listrow"><span class="muted">Daily streak</span><b id="profileStreak">0</b></div>
   <div class="listrow"><span class="muted">Firebase account</span><b id="authStatus" class="status">Connecting...</b></div>
   <div class="listrow"><span class="muted">User ID</span><small id="userId" class="status">Waiting...</small></div>
+  <hr style="border:0;border-top:1px solid #302a20;margin:16px 0">
+  <b>Player Registration</b>
+  <p class="muted">Leaderboard-এ দেখানোর জন্য নিজের Player নাম সেট করো।</p>
+  <input id="registerName" maxlength="20" placeholder="তোমার Player নাম">
+  <button class="btn" id="registerBtn" onclick="registerPlayer()">REGISTER / UPDATE NAME</button>
+  <p id="registerStatus" class="status">Firebase account connected হলে নাম সংরক্ষণ করতে পারবে।</p>
   <button class="btn alt" onclick="resetDemo()">Reset demo data</button>
 </div>
 </section>
@@ -162,7 +168,7 @@ input{background:#0d0d0d;border:1px solid #50432d;color:white;border-radius:9px;
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, query, orderBy, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, query, orderBy, limit, onSnapshot, doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyAnHYayXSeifEBk8bGS5RI9YfE1xqcuZqM",
@@ -193,7 +199,7 @@ let s = {
 };
 const CLAIM_INTERVAL = 200;
 let firebasePlayers = null;
-let unsubscribeBoard = null;
+let unsubscribeBoard = null;\nlet currentUid = null;
 
 function save() {
   Object.entries({
@@ -305,17 +311,58 @@ function updateEnergy() {
   }
   updateClaimTimer();
 }
-Object.assign(window,{page,claim,upgrade,bonus,task,challenge,adminAdd,copyInvite,resetDemo});
+Object.assign(window,{page,claim,upgrade,bonus,task,challenge,adminAdd,copyInvite,resetDemo,registerPlayer});
 setInterval(updateEnergy,1000);
 refresh();
+
+async function registerPlayer() {
+  if (!currentUid) return alert('Firebase account এখনো connected হয়নি।');
+  const username = $('registerName').value.trim();
+  if (!username) return alert('একটি Player নাম লিখো।');
+  if (username.length > 20) return alert('নাম সর্বোচ্চ ২০ অক্ষরের হতে পারবে।');
+
+  const playerRef = doc(db, 'players', currentUid);
+  $('registerBtn').disabled = true;
+  $('registerStatus').textContent = 'Saving player profile...';
+  try {
+    const existing = await getDoc(playerRef);
+    if (existing.exists()) {
+      await updateDoc(playerRef, { username });
+    } else {
+      await setDoc(playerRef, { username, points: 0 });
+    }
+    $('playerName').textContent = username;
+    $('welcome').textContent = 'Hello, ' + username + '!';
+    $('registerStatus').textContent = 'Player profile saved successfully!';
+    alert('Player Registration successful!');
+  } catch (error) {
+    $('registerStatus').textContent = 'Save failed: ' + error.message;
+    alert('Registration failed: ' + error.message);
+    console.error('Player registration error:', error);
+  } finally {
+    $('registerBtn').disabled = false;
+  }
+}
 
 async function connectFirebase() {
   $('authStatus').textContent='Connecting...';
   $('boardStatus').textContent='Signing in to Firebase...';
   try {
     const credential=await signInAnonymously(auth);
+    currentUid = credential.user.uid;
     $('authStatus').textContent='Connected';
-    $('userId').textContent=credential.user.uid;
+    $('userId').textContent=currentUid;
+    const ownPlayer = await getDoc(doc(db, 'players', currentUid));
+    if (ownPlayer.exists()) {
+      $('registerName').value = ownPlayer.data().username || '';
+      $('playerName').textContent = ownPlayer.data().username || 'Player';
+      $('welcome').textContent = 'Hello, ' + (ownPlayer.data().username || 'Player') + '!';
+      $('registerStatus').textContent = 'Your player profile is registered.';
+    } else {
+      const suggestedName = tg?.initDataUnsafe?.user?.first_name || 'Player';
+      $('registerName').value = suggestedName;
+      $('registerStatus').textContent = 'এখনো Registration হয়নি। একটি নাম দিয়ে Register চাপো।';
+    }
     $('boardStatus').textContent='Firebase connected · Showing up to 100 player records';
     const boardQuery=query(collection(db,'players'),orderBy('points','desc'),limit(100));
     unsubscribeBoard=onSnapshot(boardQuery,snapshot=>{
@@ -338,4 +385,4 @@ async function connectFirebase() {
 connectFirebase();
 </script>
 </body>
-                        </html>
+                                                                                                 </html>
