@@ -383,7 +383,13 @@ async function connectFirebase() {
     console.error('Firebase login error:',error);
   }
 }
+// Make functions available to the inline onclick handlers in this module script.
+Object.assign(window, {
+  page, claim, upgrade, bonus, task, challenge,
+  adminAdd, copyInvite, resetDemo, registerPlayer
+});
+
 connectFirebase();
 </script>
 </body>
-                                                                                                                                                                                             </html>
+                                                 </html>
